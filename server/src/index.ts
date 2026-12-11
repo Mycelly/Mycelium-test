@@ -2,7 +2,7 @@
 import {
   addAllow, addBlock, ALLOW_MAX, BLOCK_MAX, clearShield, cleanDomain, covers, getShield, isBlocked, listBlocks, removeAllow, removeBlock, setShield,
 } from './blocks.ts';
-import { b64urlDecode, BLOCK_TTL, blockedAnswer, canAnswer, capTtls, parseQuestion, type Question, servfail, TRACKER_TTL } from './dns.ts';
+import { b64urlDecode, BLOCK_TTL, blockedAnswer, canAnswer, capTtls, flattenCname, parseQuestion, type Question, servfail, TRACKER_TTL } from './dns.ts';
 import { type D1, deriveId, ID_RE, newSecret, PAGE_MAX, parseSince, purge, readPage, SECRET_RE, store } from './logs.ts';
 import { installPage, mobileconfig } from './profile.ts';
 import { isTracker } from './trackers.ts';
@@ -16,6 +16,8 @@ interface Ctx {
 }
 
 const DNS_TYPE = 'application/dns-message';
+const SVCB = 64;
+const HTTPS = 65;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const text = (body: string, status: number) => new Response(body, { status, headers: { 'content-type': 'text/plain' } });
@@ -129,7 +131,10 @@ async function dnsQuery(req: Request, env: Env, ctx: Ctx, id: string): Promise<R
     // ignore
   }
 
-  if (blocked && wire && q) {
+  // Tracker HTTPS/SVCB records name a target (graph.facebook.com -> star.fallback.c10r.facebook.com) that Safari
+  // then looks up instead of this name, past Block and Undo. "No records" makes it ask for this name's A/AAAA.
+  const svcb = !!q && answerable && (q.type === HTTPS || q.type === SVCB) && isTracker(q.name);
+  if ((blocked || svcb) && wire && q) {
     ctx.waitUntil(upstream.then((r) => r?.body?.cancel()).catch(() => undefined));
     return new Response(blockedAnswer(wire, q), { headers: { 'content-type': DNS_TYPE, 'cache-control': `max-age=${BLOCK_TTL}` } });
   }
@@ -146,7 +151,8 @@ async function dnsQuery(req: Request, env: Env, ctx: Ctx, id: string): Promise<R
   if (answerable && q && up.status === 200 && isTracker(q.name)) {
     const body = await readCapped(up.body, up.headers.get('content-length'), 65535, signal);
     if (!body) return fail();
-    const capped = capTtls(body, TRACKER_TTL);
+    // No CNAME chain for tracker names: the phone must ask for this name again, not for the target behind it.
+    const capped = capTtls(flattenCname(body) ?? body, TRACKER_TTL);
     if (!capped) return new Response(body, { status: up.status, headers });
     const upAge = /max-age=(\d+)/i.exec(cc ?? '')?.[1];
     headers.set('cache-control', `max-age=${Math.min(TRACKER_TTL, capped.minTtl ?? TRACKER_TTL, upAge === undefined ? TRACKER_TTL : Number(upAge))}`);

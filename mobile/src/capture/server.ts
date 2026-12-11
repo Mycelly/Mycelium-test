@@ -3,8 +3,8 @@
 import type { CaptureConfig, Contact } from '../types';
 import { toContact } from './nextdns';
 
-/** Set after `wrangler deploy`. Public URL, not a secret. */
-export const MYCELIUM_SERVER = 'https://mycelium-dns.mycelium-server.workers.dev';
+/** Set after `wrangler deploy`. Public URL, not a secret. A test copy can be chosen with EXPO_PUBLIC_MYCELIUM_SERVER in mobile/.env. */
+export const MYCELIUM_SERVER = (process.env.EXPO_PUBLIC_MYCELIUM_SERVER ?? '').replace(/\/+$/, '') || 'https://mycelium-dns.mycelium-server.workers.dev';
 
 const ID_RE = /^[a-z2-7]{24}$/;
 const SECRET_RE = /^[A-Za-z0-9_-]{43}$/;

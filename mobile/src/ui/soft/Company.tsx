@@ -67,6 +67,7 @@ export function SoftCompany({ company, contacts, demo, updatedAt }: Props) {
         ))}
       </ListCard>
       {blocking.error ? <Text style={[styles.small, { color: t.colors.danger }]}>{blocking.error}</Text> : null}
+      {blocking.notice ? <Text style={[styles.small, { color: t.colors.muted }]} accessibilityLiveRegion="polite">{blocking.notice}</Text> : null}
       {anyShield ? <Text style={[styles.small, { color: t.colors.muted }]}>{SHIELD_NOTE}</Text> : null}
       {anyYours ? <Text style={[styles.small, { color: t.colors.muted }]}>{BLOCK_NOTE}</Text> : null}
 

@@ -107,6 +107,7 @@ export function BlockListScreen() {
         ) : null}
 
         {b.error && b.loaded ? <Text style={[TYPE.footnote, { color: c.danger }]}>{b.error}</Text> : null}
+        {b.notice ? <Text style={[TYPE.footnote, { color: c.muted }]} accessibilityLiveRegion="polite">{b.notice}</Text> : null}
         <Text style={[TYPE.footnote, { color: c.muted }]}>{BLOCK_NOTE}</Text>
       </SoftPushedScreen>
       <Copied domain={copied} />

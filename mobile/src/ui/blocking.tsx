@@ -44,7 +44,7 @@ function blockApiFor(src: CaptureSource | null, config: CaptureConfig | null): {
 /** Asks before blocking: iOS action sheet, Android alert. */
 export function confirmBlock(domain: string, company: string, onConfirm: () => void) {
   const title = `Block ${domain}?`;
-  const message = `New lookups are refused within about 30 seconds. This may break apps from ${company} that need this domain. You can undo it here.`;
+  const message = `The iPhone refuses it within about 20 seconds. This may break apps from ${company} that need this domain. You can undo it here.`;
   if (Platform.OS === 'ios') {
     ActionSheetIOS.showActionSheetWithOptions(
       { title, message, options: ['Block', 'Cancel'], destructiveButtonIndex: 0, cancelButtonIndex: 1 },
@@ -56,7 +56,10 @@ export function confirmBlock(domain: string, company: string, onConfirm: () => v
 }
 
 /** Shown after a block: DNS only stops new lookups, so it is not instant for apps that are already connected. */
-export const BLOCK_NOTE = 'New lookups are refused within about 30 seconds. An app that is already connected can keep its connection until it closes; turning Airplane Mode on and off for a moment closes it.';
+export const BLOCK_NOTE = 'The server applies a change at once. The iPhone picks it up within about 20 seconds; a site that is already open keeps its connection until Safari closes it.';
+
+/** Shown after a change the server confirmed. Measured on an iPhone: iOS serves its expired answer ~20 s, Safari keeps open connections. */
+export const APPLIED_NOTE = 'Applied on the server. The iPhone picks it up within about 20 seconds; a site that is already open keeps its connection until Safari closes it.';
 
 /** Shown with Block known trackers on. */
 export const SHIELD_NOTE = 'Block known trackers is on: tracker domains on our list are refused from their next lookup. Allow lets one through. Already open connections can continue until they close.';
@@ -66,6 +69,8 @@ export interface Blocking extends BlockingView {
   /** Why blocking is unavailable (shown in the UI). */
   reason: string;
   error?: string;
+  /** APPLIED_NOTE after the last change went through; cleared when the next change starts. */
+  notice?: string;
   /** Entries on your own block list (may be parents like facebook.com). */
   list: string[];
   /** The lists were read at least once for this source. */
@@ -110,6 +115,7 @@ export function BlockingProvider({ children }: { children: ReactNode }) {
   const [shieldBusy, setShieldBusy] = useState(false);
   const [errors, dispatchError] = useReducer(blockErrors, {});
   const [loaded, setLoaded] = useState(false);
+  const [applied, setApplied] = useState(false);
   // Only the newest read counts, and never one that started before a change finished.
   const reads = useRef(0);
 
@@ -130,6 +136,7 @@ export function BlockingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     reads.current++;
+    setApplied(false);
     setYours(new Set());
     setShieldState(null);
     setLoaded(false);
@@ -157,11 +164,13 @@ export function BlockingProvider({ children }: { children: ReactNode }) {
   /** One change; afterwards the lists are read again (also when there was no answer, so nothing is guessed). */
   const change = useCallback(async (key: string, run: () => Promise<void>, apply: () => void) => {
     dispatchError({ type: 'change-start' });
+    setApplied(false);
     setPending((p) => new Set(p).add(key));
     reads.current++;
     try {
       await run();
       apply();
+      setApplied(true);
       buzz(true);
     } catch (e) {
       dispatchError({ type: 'change-failed', message: message(e) });
@@ -198,10 +207,12 @@ export function BlockingProvider({ children }: { children: ReactNode }) {
     if (!s) return;
     setShieldBusy(true);
     dispatchError({ type: 'change-start' });
+    setApplied(false);
     reads.current++;
     try {
       await s.set(on);
       setShieldState((sh) => ({ on, allow: sh?.allow ?? [] }));
+      setApplied(true);
       buzz(true);
     } catch (e) {
       dispatchError({ type: 'change-failed', message: message(e) });
@@ -226,6 +237,7 @@ export function BlockingProvider({ children }: { children: ReactNode }) {
     available: api !== null,
     reason,
     error,
+    notice: applied && !error ? APPLIED_NOTE : undefined,
     list,
     loaded,
     shield,
@@ -236,6 +248,6 @@ export function BlockingProvider({ children }: { children: ReactNode }) {
     setShield: switchShield,
     allow: (d) => allowChange(d, true),
     unallow: (d) => allowChange(d, false),
-  }), [view, api, reason, error, list, loaded, shield, shieldBusy, listChange, allowChange, switchShield]);
+  }), [view, api, reason, error, applied, list, loaded, shield, shieldBusy, listChange, allowChange, switchShield]);
   return <BlockingContext.Provider value={value}>{children}</BlockingContext.Provider>;
 }

@@ -81,6 +81,7 @@ export function ProDomains() {
         </Pressable>
       ) : null}
       {b.error ? <Text style={[TYPE.footnote, { color: c.danger }]}>{b.error}</Text> : null}
+      {b.notice ? <Text style={[TYPE.footnote, { color: c.muted }]} accessibilityLiveRegion="polite">{b.notice}</Text> : null}
     </>
   );
 

@@ -15,26 +15,37 @@ Cloudflare Worker (free plan) + D1. DNS-over-HTTPS forwarder that keeps (id, sec
 
 ## Blocking
 
-- Blocked answer: A `0.0.0.0`, AAAA `::`, every other type (HTTPS, SVCB, …) NOERROR with no records, TTL 10 s.
+- Blocked answer: A `0.0.0.0`, AAAA `::`, every other type (HTTPS, SVCB, …) NOERROR with no records and an
+  SOA whose TTL and minimum (negative-answer time) are 2 s. TTL and `max-age` 2 s.
 - Tracker names (on `public/trackers.json`, same suffix matching as the app): the upstream answer is read whole
-  (max 65,535 bytes, same 5 s limit) and every record TTL in answer, authority and additional is capped at 10 s;
-  the OPT record is not touched; `cache-control: max-age` = lowest TTL (max 10). Unparsable: upstream bytes as they
+  (max 65,535 bytes, same 5 s limit) and every record TTL in answer, authority and additional (and the SOA minimum) is
+  capped at 2 s; the OPT record is not touched; `cache-control: max-age` = lowest TTL (max 2). Other names keep
+  their normal TTLs. Unparsable: upstream bytes as they
   are. Body read fails or is too big: SERVFAIL. Other names are streamed through unchanged.
-- The block check runs alongside the upstream fetch. Each isolate keeps a copy of an id's list for 5 s
-  (1 D1 read of the list, then none). It waits at most 250 ms for a fresh copy; on timeout or a D1 error it uses
-  the last good copy (none yet: answered normally). Failed reads are retried after 10 s; a read still running after
-  10 s is replaced. Added delay: ~0 on a cached list, else hidden behind the upstream.
+- The block check runs alongside the upstream fetch. Each isolate keeps a copy of an id's list and checks it at
+  most once a second by reading one version row (`~v:<random>`, replaced after every change; the whole list is read
+  only when it changed, and at least every 30 s). It waits at most 250 ms for that check (1500 ms for a tracker
+  name with no copy yet); on timeout or a D1 error it uses the last good copy (none yet: answered normally). Failed
+  reads are retried after 10 s; a read still running after 10 s is replaced. The version row exists only while the
+  id has other rows and holds nothing about the user.
 - Never blocked: this server's own host and its subdomains (adding the host or a parent like `workers.dev` is 409).
 - Shield: refused = on your block list, or (Shield on, name on `public/trackers.json` or a subdomain, no Allow
   exception covering it). Exceptions only override Shield, never your own block list. Refused lookups are logged as
   `blocked`. Stored as reserved rows in the same `blocks` table (`~shield`, `~allow:<domain>`), so no migration and
-  no extra read per lookup: they arrive with the one list read and use the same 5 s cache, last-good fallback and
-  1500 ms tracker wait. `~` is never valid in a domain, so `/blocks` (and the published app) cannot add, list,
+  no extra read per lookup: they arrive with the one list read and use the same cache, version check, last-good
+  fallback and tracker wait. `~` is never valid in a domain, so `/blocks` (and the published app) cannot add, list,
   count or remove them; the app's Unblock all leaves Shield on. Turned on before the first lookup, the phone never
   gets a real answer for a tracker; turned on later, connections already open can continue until they close.
-- Applies: a change is live at once in the isolate that took it (also in its fallback copy), in others after their
-  next read (within 5 s). The phone may keep an earlier tracker answer for up to 10 s, and open connections keep
-  working. Unblock: same 5 s + up to 10 s for the cached blocked answer.
+- Applies: a change is live at once in the isolate that took it (also in its fallback copy), in others at their
+  next version check (within 1 s). Answers say 2 s, but iOS 26 keeps serving an expired answer while it refreshes
+  in the background (log: "expired: yes"); measured on an iPhone, it asked again only every ~20 s, so Allow took
+  21 s. Same ~20 s with TTL 0; "no records" or NXDOMAIN-style answers made iOS wait 45 s+, so blocked A/AAAA stay
+  0.0.0.0 / ::. Safari also keeps an open connection (idle 60 s+) without any lookup, so a Block or Undo does not
+  reach a site that is already open until Safari closes that connection. DNS cannot change either.
+- Tracker HTTPS/SVCB lookups always get "no records" (their target name would let Safari skip this name).
+- Tracker answers are sent without their CNAME chain (records of the asked type under the asked name, lowest TTL),
+  so the phone never learns the target (graph.facebook.com -> star.fallback.c10r.facebook.com) and cannot ask for
+  it directly past Block and Undo. Seen on an iPhone (iOS 26) on Dec 11.
 - Not covered: a CNAME from an unblocked name to a blocked one (the answer is passed on as is).
 
 `/` is the website (`public/`, Workers static assets: free, not counted in the request limit). Soft design

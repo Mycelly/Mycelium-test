@@ -86,7 +86,8 @@ test("each device's lookups stay separate", async () => {
 
 test('remove and reset also empty the block list on the server; offline they still finish', async () => {
   store.clear();
-  const blocked = (id) => sql.prepare('SELECT domain FROM blocks WHERE id = ?').all(id).map((r) => r.domain);
+  // The server's internal version row ("~v:...") is not part of the list.
+  const blocked = (id) => sql.prepare("SELECT domain FROM blocks WHERE id = ? AND domain NOT LIKE '~v:%'").all(id).map((r) => r.domain);
   const me = await devices.ensureThisDevice();
   const mac = await devices.addDevice('MacBook');
   const macCfg = await devices.deviceConfig(mac.id);
@@ -99,6 +100,7 @@ test('remove and reset also empty the block list on the server; offline they sti
   assert.equal(blocked(me.device.id).length, 2); // other devices untouched
   assert.equal(await devices.resetThisDevice(), true);
   assert.deepEqual(blocked(me.device.id), []);
+  assert.deepEqual(sql.prepare('SELECT domain FROM blocks WHERE id = ?').all(me.device.id), []); // no version row left either
   assert.equal(store.has('myceliumSecret'), false);
 
   const again = await devices.ensureThisDevice();
@@ -123,7 +125,7 @@ test('max devices', async () => {
 
 test("website recovery key: same ID and lists as the website; reset leaves the website's Shield and list alone", async () => {
   store.clear();
-  const blocked = (id) => sql.prepare('SELECT domain FROM blocks WHERE id = ?').all(id).map((r) => r.domain).sort();
+  const blocked = (id) => sql.prepare("SELECT domain FROM blocks WHERE id = ? AND domain NOT LIKE '~v:%'").all(id).map((r) => r.domain).sort();
   const own = await devices.ensureThisDevice();
   await setShield(own.config, true);
   await blockMyceliumDomain(own.config, 'facebook.net');

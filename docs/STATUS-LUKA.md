@@ -1,5 +1,16 @@
 # Status — Luka
 
+## Block/Allow on the iPhone (Dec 11, measured over USB)
+- Server: TTL 2 s on blocked/tracker answers (+ SOA); version row checked every 1 s; tracker answers without CNAME
+  chain; tracker HTTPS/SVCB = "no records" (their target star.fallback.c10r.facebook.com let Safari skip Block).
+- Measured (own copy: mycelium-dns.lukaphirtskhalava16.workers.dev, `server/wrangler.local.jsonc`, `mobile/.env`):
+  block holds from the first lookup; Allow from blocked 21 s; Undo/Block does not reach an open Safari connection.
+  Cause: iOS 26 serves expired answers ("expired: yes") and re-asks only every ~20 s. Not fixable by DNS.
+- Tried on the iPhone (fresh tracker domains, Allow timed): 0.0.0.0 TTL 2 ~20 s (best); 0.0.0.0 TTL 0 ~20 s;
+  "no records" TTL 0 or 2: 45 s+. Open Safari connection stays 60 s+ idle, so Block/Undo of an open site waits for
+  Safari. App + website say: applied on the server, iPhone within ~20 s, open site keeps its connection.
+- Tests: server 74/74, mobile 101/101 (Node 24), tsc. Main server (koiafk's account) NOT deployed.
+
 ## Test repo: brain plan (docs/brain-plan.md)
 - B1 brain server (Nov 29): `tools/brain/server.mjs`, Node 20+, no deps. `:8787` (env PORT), GET /health
   `{ok, model}`, POST /analyze validates the snapshot (lookups required; 400 with error text), 413 over 1 MB,

@@ -33,9 +33,8 @@ this is a time window, not proof; other apps and hotspot devices can be mixed in
 
 **1:15 Blocking (50 s).** Safari: open `api.segment.io`. It fails ("address is invalid" or similar): "Block known
 trackers refused Segment's tracker on its very first lookup." Back to Mycelium, pull down on Home: Segment shows
-up (tap Show all companies if it is not in the first five); tap it > Show details: Blocked, "Confirmed: 1 lookup refused". Tap **Allow**. "Now I let it through. DNS is
-not instant: the phone keeps answers up to about 15 seconds and the server re-reads lists every 5." Wait about
-20 s, reload in Safari: it now reaches Segment (an error page or a blank page from Segment is normal: it is an API,
+up (tap Show all companies if it is not in the first five); tap it > Show details: Blocked, "Confirmed: 1 lookup refused". Tap **Allow**. "Now I let it through. The server applies it
+at once; the iPhone picks it up within about 20 seconds." Wait about 20 s, reload in Safari: it now reaches Segment (an error page or a blank page from Segment is normal: it is an API,
 not a website). Tap **Undo** to refuse it again.
 
 **2:05 Which apps (30 s).** Activity > Which apps use trackers > Choose report file > the saved report. "Live data

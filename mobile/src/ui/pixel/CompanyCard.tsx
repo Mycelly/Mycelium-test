@@ -75,6 +75,7 @@ export function CompanyCard({ company, category, inLive, onClose }: Props) {
                 </View>
               ) : null}
               {b.error ? <Text style={f(12, PIX.red)}>{b.error}</Text> : null}
+              {b.notice ? <Text style={f(12, PIX.muted)} accessibilityLiveRegion="polite">{b.notice}</Text> : null}
               {domains.some((d) => d.status === 'shield' || d.status === 'allowed') ? <Text style={f(12, PIX.muted)}>{SHIELD_NOTE}</Text> : null}
               {domains.some((d) => d.status === 'yours') ? <Text style={f(12, PIX.muted)}>{BLOCK_NOTE}</Text> : null}
 

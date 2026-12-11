@@ -15,12 +15,14 @@ const LATE_MS = 5_000;
 const DAY_MS = 24 * 3600_000;
 const MAX_PAGES = 20;
 const DOMAINS_SHOWN = 4;
-const BLOCK_NOTE = 'Applies to new connections in about 30 seconds. If a page still loads, turn mobile data or Airplane Mode off and on.';
-const UNBLOCK_NOTE = 'Applies to new connections in about 30 seconds. If something still does not load, turn mobile data or Airplane Mode off and on.';
+const RELOAD_NOTE = 'The iPhone picks it up within about 20 seconds; a site that is already open keeps its connection until Safari closes it.';
+const BLOCK_NOTE = `The server applies it at once. ${RELOAD_NOTE}`;
+const UNBLOCK_NOTE = BLOCK_NOTE;
+/** After a change the server confirmed. Measured on an iPhone: iOS serves its expired answer ~20 s, Safari keeps open connections. */
+const APPLIED_NOTE = `Applied on the server. ${RELOAD_NOTE}`;
 const STOP_PATH = 'Settings > General > VPN & Device Management';
-const OPEN_NOTE = 'Connections that were already open can continue until they close.';
-const SHIELD_ON_NOTE = `Block known trackers is on. Tracker domains on our list are refused from their next lookup, within about 30 seconds. ${OPEN_NOTE}`;
-const SHIELD_OFF_NOTE = 'Block known trackers is off. Only domains on your block list are blocked.';
+const SHIELD_ON_NOTE = `Block known trackers is on. ${APPLIED_NOTE}`;
+const SHIELD_OFF_NOTE = `Block known trackers is off. Only domains on your block list are blocked. ${APPLIED_NOTE}`;
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -382,7 +384,7 @@ async function changeOne(domain, add, company) {
     if (g !== blocks.gen) return;
     if (add) blocks.list.add(domain);
     else blocks.list.delete(domain);
-    say(company, add ? `Blocked ${domain}. ${BLOCK_NOTE}` : `Unblocked ${domain}. ${UNBLOCK_NOTE}`);
+    say(company, `${add ? 'Blocked' : 'Unblocked'} ${domain}. ${APPLIED_NOTE}`);
   } catch (e) {
     if (g !== blocks.gen) return;
     // No answer: the change may or may not have reached the server, so read the list again instead of guessing.
@@ -408,8 +410,8 @@ async function changeAllow(domain, allow, where) {
     if (allow) blocks.shield.allow.add(domain);
     else blocks.shield.allow.delete(domain);
     say(where, allow
-      ? `Allowed ${domain}. It is let through from its next lookup, within about 30 seconds. Tap Undo to refuse it again.`
-      : `${domain} is refused again from its next lookup, within about 30 seconds. ${OPEN_NOTE}`);
+      ? `Allowed ${domain}. ${APPLIED_NOTE} Tap Undo to refuse it again.`
+      : `${domain} is refused again. ${APPLIED_NOTE}`);
   } catch (e) {
     if (g !== blocks.gen) return;
     unsure = e.code === 'timeout' || e.code === 'network';
@@ -504,7 +506,7 @@ async function batch(kind) {
         ok: `Block ${n}`,
       });
       if (!ok || g !== blocks.gen) return;
-      [items, verb, note] = [plan.send, 'Blocked', BLOCK_NOTE];
+      [items, verb, note] = [plan.send, 'Blocked', APPLIED_NOTE];
     } else {
       const n = blocks.list.size;
       if (!n) return say('all', 'Your block list is empty.');
@@ -514,7 +516,7 @@ async function batch(kind) {
         ok: `Unblock ${n}`,
       });
       if (!ok || g !== blocks.gen) return;
-      [items, verb, note] = [[...blocks.list], 'Unblocked', UNBLOCK_NOTE];
+      [items, verb, note] = [[...blocks.list], 'Unblocked', APPLIED_NOTE];
     }
     const add = kind === 'block';
     const r = await runBatch(items, async (d) => {

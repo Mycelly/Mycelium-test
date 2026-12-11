@@ -118,3 +118,13 @@ test('site: Block known trackers is on by default on Start, saved before the pro
   assert.ok(forget.indexOf('blocks.sapi.clear()') < forget.indexOf('blocks.api.list()'));
   assert.doesNotMatch(app + html, /(blocks|stops) all tracking/i);
 });
+
+test('site: after Block, Undo, Allow or Shield the note says it is applied and to reload; no promise of a few seconds', () => {
+  assert.match(app, /const APPLIED_NOTE = `Applied on the server\. \$\{RELOAD_NOTE\}`/);
+  assert.match(app, /const RELOAD_NOTE = 'The iPhone picks it up within about 20 seconds; a site that is already open keeps its connection until Safari closes it\.'/);
+  assert.doesNotMatch(app, /Airplane Mode/);
+  for (const use of ["say(company, `${add ? 'Blocked' : 'Unblocked'} ${domain}. ${APPLIED_NOTE}`)", '`Allowed ${domain}. ${APPLIED_NOTE}', '`${domain} is refused again. ${APPLIED_NOTE}`', '`Block known trackers is on. ${APPLIED_NOTE}`']) {
+    assert.ok(app.includes(use), use);
+  }
+  assert.doesNotMatch(app + html, /within a few seconds/);
+});

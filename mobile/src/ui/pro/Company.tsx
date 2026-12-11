@@ -57,6 +57,7 @@ export function ProCompany({ company, contacts, demo }: Props) {
           ))}
         </Card>
         {b.error ? <Text style={[TYPE.footnote, { color: c.danger }]}>{b.error}</Text> : null}
+        {b.notice ? <Text style={[TYPE.footnote, { color: c.muted }]} accessibilityLiveRegion="polite">{b.notice}</Text> : null}
         {!b.available ? <Text style={[TYPE.footnote, { color: c.muted }]}>{b.reason}</Text> : null}
         {rows.some((r) => r.status === 'shield' || r.status === 'allowed') ? <Text style={[TYPE.footnote, { color: c.muted }]}>{SHIELD_NOTE}</Text> : null}
         {rows.some((r) => r.status === 'yours') ? <Text style={[TYPE.footnote, { color: c.muted }]}>{BLOCK_NOTE}</Text> : null}

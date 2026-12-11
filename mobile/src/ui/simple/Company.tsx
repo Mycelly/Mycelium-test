@@ -80,6 +80,7 @@ export function SimpleCompany({ company, contacts, demo, updatedAt }: Props) {
             ))}
           </ListCard>
           {b.error ? <Text style={[TYPE.footnote, { color: c.danger }]}>{b.error}</Text> : null}
+          {b.notice ? <Text style={[TYPE.footnote, { color: c.muted }]} accessibilityLiveRegion="polite">{b.notice}</Text> : null}
           {domains.some((d) => d.status === 'shield' || d.status === 'allowed') ? <Text style={[TYPE.footnote, { color: c.muted }]}>{SHIELD_NOTE}</Text> : null}
           {domains.some((d) => d.status === 'yours') ? <Text style={[TYPE.footnote, { color: c.muted }]}>{BLOCK_NOTE}</Text> : null}
         </>
