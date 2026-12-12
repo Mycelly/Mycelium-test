@@ -1,9 +1,9 @@
 import { type CaptureSource, captureNotice, sourceName } from '../capture';
-import type { CompanySummary, Contact, Summary } from '../types';
+import type { CaptureConfig, CompanySummary, Contact, Summary } from '../types';
 
 /** `error` on ready = a refresh failed; the older data is still shown. */
 export type DataState =
-  | { kind: 'ready'; demo: boolean; summary: Summary; contacts: Contact[]; error?: string }
+  | { kind: 'ready'; demo: boolean; summary: Summary; contacts: Contact[]; error?: string; /** Whose lookups these are (live, one device). */ config?: CaptureConfig }
   | { kind: 'loading' }
   | { kind: 'empty' }
   | { kind: 'error'; message: string }

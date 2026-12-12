@@ -4,7 +4,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
 import { allowDomain, blockDomain, canBlock, canShield, type CaptureSource, fetchBlocked, fetchShield, setShield, type Shield, unallowDomain, unblockDomain } from '../capture';
-import type { CaptureConfig } from '../types';
+import type { CaptureConfig, Contact } from '../types';
 import { type BlockDomain, blockErrors, type BlockingView, blockingView, type ShieldState, shownBlockError } from './blockingView';
 import { useSelectedDevice } from './device';
 import { useData, useSource } from './live';
@@ -79,6 +79,8 @@ export interface Blocking extends BlockingView {
   shield: { on: boolean; allow: string[] } | null;
   shieldBusy: boolean;
   forCompany: (company: string) => BlockDomain[];
+  /** Status of domains that may not be in the last 24 hours (e.g. from a saved report). */
+  statusOf: (contacts: Contact[]) => BlockDomain[];
   block: (domain: string) => Promise<void>;
   /** Pass `d.blockedBy`: the list entry may be a parent domain. */
   undo: (domain: string) => Promise<void>;
@@ -243,11 +245,12 @@ export function BlockingProvider({ children }: { children: ReactNode }) {
     shield,
     shieldBusy,
     forCompany: (company) => view.domains.filter((d) => d.company === company),
+    statusOf: (list) => blockingView(list, yours, pending, dnsBlocks, shieldView).domains,
     block: (d) => listChange(d, true),
     undo: (d) => listChange(d, false),
     setShield: switchShield,
     allow: (d) => allowChange(d, true),
     unallow: (d) => allowChange(d, false),
-  }), [view, api, reason, error, applied, list, loaded, shield, shieldBusy, listChange, allowChange, switchShield]);
+  }), [view, yours, pending, dnsBlocks, shieldView, api, reason, error, applied, list, loaded, shield, shieldBusy, listChange, allowChange, switchShield]);
   return <BlockingContext.Provider value={value}>{children}</BlockingContext.Provider>;
 }

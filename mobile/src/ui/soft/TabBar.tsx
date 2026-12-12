@@ -12,17 +12,19 @@ import { TAB_BAR_HEIGHT, tabBarBottom } from './Screen';
 interface Tab { label: string; icon: SFSymbol; glyph: string }
 const home: Tab = { label: 'Home', icon: 'house.fill', glyph: '⌂' };
 const activity: Tab = { label: 'Activity', icon: 'dot.radiowaves.left.and.right', glyph: '≋' };
+const apps: Tab = { label: 'Apps', icon: 'square.grid.2x2.fill', glyph: '▢' };
 const tools: Tab = { label: 'Tools', icon: 'wrench.and.screwdriver.fill', glyph: '⚒' };
 const settings: Tab = { label: 'Settings', icon: 'gearshape.fill', glyph: '⚙' };
 
 /** Tabs per view, in order. Routes not listed are hidden in that view (they stay reachable only where linked). */
 export const TABS: Record<ViewId, Record<string, Tab>> = {
-  simple: { index: home, live: activity, settings },
-  detailed: { index: home, live: activity, companies: { label: 'Companies', icon: 'building.2.fill', glyph: '▦' }, tools, settings },
+  simple: { index: home, live: activity, 'by-app': apps, settings },
+  detailed: { index: home, live: activity, companies: { label: 'Companies', icon: 'building.2.fill', glyph: '▦' }, 'by-app': apps, tools, settings },
   pro: {
     index: { label: 'Overview', icon: 'gauge.with.dots.needle.67percent', glyph: '◔' },
     live: { label: 'Log', icon: 'list.bullet.rectangle.fill', glyph: '≡' },
     companies: { label: 'Domains', icon: 'globe', glyph: '◍' },
+    'by-app': apps,
     tools,
     settings,
   },
@@ -57,7 +59,7 @@ export function SoftTabBar({ state, emitter, navigateToTab, insets }: BottomTabB
         style={({ pressed }) => [styles.item, t.corners === 'sharp' && { borderRadius: 4 }, focused && { backgroundColor: k.accentBg }, { opacity: pressed ? 0.6 : 1 }]}
       >
         <SymbolView name={tab.icon} size={22} tintColor={color} fallback={<Text style={{ color, fontSize: 18 }}>{tab.glyph}</Text>} />
-        <Text style={[styles.label, { color }]} maxFontSizeMultiplier={1.2} numberOfLines={1}>{tab.label}</Text>
+        <Text style={[styles.label, { color }]} maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{tab.label}</Text>
       </Pressable>
     );
   });

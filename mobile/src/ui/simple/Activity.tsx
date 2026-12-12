@@ -1,7 +1,7 @@
 // Simple Activity: what This phone looks up right now, in plain words. Domains only behind "Show details".
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../theme/Text';
 import Animated from 'react-native-reanimated';
 
@@ -9,6 +9,7 @@ import { DEMO_LABEL } from '../../mocks';
 import { useTheme } from '../../theme';
 import { SPACE, TYPE } from '../../theme/soft';
 import type { Contact } from '../../types';
+import { useAppLinks } from '../appLinks';
 import { timeAgo } from '../data';
 import { InfoNote } from '../soft/InfoNote';
 import { clock, feedLine, rowKey, useNewRows } from '../soft/Live';
@@ -42,7 +43,7 @@ export function SimpleActivity() {
   const tools = (
     <ListCard index={3}>
       <ListRow key="check" title="Check one app" subtitle="Start, use one app, stop" icon="stopwatch" glyph="◷" chevron big onPress={() => router.push('/app-check')} />
-      <ListRow key="apps" title="Which apps use trackers" subtitle="From the iPhone's App Privacy Report" icon="app.badge" glyph="▢" chevron big onPress={() => router.push('/apps')} />
+      <ListRow key="apps" title="App Privacy Report" subtitle="Import the iPhone's report" icon="app.badge" glyph="▢" chevron big onPress={() => router.push('/apps')} />
     </ListCard>
   );
 
@@ -100,18 +101,27 @@ export function SimpleActivity() {
 
 function Row({ c, details }: { c: Contact; details: boolean }) {
   const t = useTheme();
+  const { thisPhone, pick } = useAppLinks();
+  const canPick = details && thisPhone;
   const tracker = !!c.company;
   const blocked = c.status === 'blocked';
   const what = tracker ? c.company! : 'Not a tracker';
   return (
-    <View style={styles.row} accessible accessibilityLabel={`${what}${details ? `, ${c.domain}` : ''}${blocked ? ', refused' : ''}, ${timeAgo(c.timestamp)}`}>
+    <Pressable
+      disabled={!canPick}
+      onPress={() => pick(c.domain)}
+      accessibilityRole={canPick ? 'button' : undefined}
+      accessibilityHint={canPick ? 'Say which app this is from' : undefined}
+      accessibilityLabel={`${what}${details ? `, ${c.domain}` : ''}${blocked ? ', refused' : ''}, ${timeAgo(c.timestamp)}`}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
+    >
       <View style={[styles.dot, { backgroundColor: tracker && !blocked ? t.colors.danger : t.colors.faint }]} />
       <View style={styles.rowText}>
         <Text style={[TYPE.headline, { color: t.colors.text }]} numberOfLines={1}>{what}</Text>
         {details ? <Text style={[TYPE.mono, { color: t.colors.muted, fontFamily: t.fonts.mono }]} numberOfLines={1}>{c.domain}</Text> : null}
       </View>
       <Text style={[TYPE.footnote, { color: t.colors.muted }]}>{blocked ? 'Refused' : timeAgo(c.timestamp)}</Text>
-    </View>
+    </Pressable>
   );
 }
 

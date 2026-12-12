@@ -6,6 +6,7 @@ import { Text, TextInput } from '../../theme/Text';
 
 import { type Device, listDevices, onDevicesChanged, THIS_PHONE } from '../../capture/devices';
 import { useTheme } from '../../theme';
+import { confirmDeleteLinks } from '../appLinks';
 import { ViewCards } from '../ViewChooser';
 import { saveBrainUrl } from '../brain';
 import { useViewDevice } from '../device';
@@ -111,6 +112,19 @@ export function SoftSettings() {
 
         <SectionHeader title="Appearance" />
         <AppearanceSettings />
+
+        <SectionHeader title="Apps" />
+        <ListCard index={2}>
+          <ListRow
+            key="icons"
+            icon="square.grid.2x2.fill"
+            glyph="▢"
+            title="Load app icons from Apple"
+            subtitle="Sends the app IDs to Apple to get names and icons"
+            right={<SoftSwitch value={prefs.appIcons} onValueChange={prefs.setAppIcons} label="Load app icons from Apple" />}
+          />
+          <ListRow key="delete" icon="trash" glyph="×" tone="danger" title="Delete app links" subtitle="Which app uses which domain, saved on this phone" onPress={confirmDeleteLinks} />
+        </ListCard>
 
         <SectionHeader title="Demo mode" />
         <ListCard index={2}>

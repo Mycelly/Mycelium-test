@@ -15,6 +15,12 @@ export type Tone = 'danger' | 'good' | 'neutral' | 'accent';
 /** Row padding 16 + icon 32 + gap 16: where row text starts. */
 const ROW_TEXT_INSET = 64;
 
+/** The row starts with a 32 pt icon. */
+const hasLead = (child: unknown) => {
+  const p = (child as { props?: { icon?: unknown; leading?: unknown } }).props;
+  return !!(p?.icon || p?.leading);
+};
+
 /** True at the accessibility text sizes (AX1+): rows stack instead of squeezing side by side. */
 export const useLargeText = () => useWindowDimensions().fontScale >= 1.5;
 
@@ -139,7 +145,7 @@ export function ListCard({ children, index }: { children: ReactNode; index?: num
   const t = useTheme();
   const large = useLargeText();
   const items = Children.toArray(children);
-  const inset = (child: unknown) => ((child as { props?: { icon?: unknown } }).props?.icon && !large ? ROW_TEXT_INSET : 16);
+  const inset = (child: unknown) => (hasLead(child) && !large ? ROW_TEXT_INSET : 16);
   return (
     <Card index={index} padded={false} style={styles.listCard}>
       {items.map((child, i) => (
@@ -156,6 +162,10 @@ interface RowProps {
   title: string;
   subtitle?: string;
   icon?: SFSymbol;
+  /** Own 32 pt picture instead of `icon` (app icons). */
+  leading?: ReactNode;
+  /** Extra content under the text, reachable on its own (links). */
+  footer?: ReactNode;
   glyph?: string;
   tone?: Tone;
   right?: ReactNode;
@@ -169,7 +179,7 @@ interface RowProps {
   big?: boolean;
 }
 
-export function ListRow({ title, subtitle, icon, glyph = '•', tone = 'neutral', right, onPress, chevron, selected, a11yExtra, big }: RowProps) {
+export function ListRow({ title, subtitle, icon, leading, footer, glyph = '•', tone = 'neutral', right, onPress, chevron, selected, a11yExtra, big }: RowProps) {
   const t = useTheme();
   const c = useTone(tone);
   const large = useLargeText();
@@ -185,12 +195,13 @@ export function ListRow({ title, subtitle, icon, glyph = '•', tone = 'neutral'
   const k = softTokens(t);
   const body = (
     <View style={[styles.row, { minHeight: k.row }, big && styles.rowBig]}>
+      {leading && !large ? leading : null}
       {icon && !large ? (
         <View style={[styles.rowIcon, { backgroundColor: c.bg, borderRadius: Math.min(10, k.radius.control) }]}>
           <SymbolView name={icon} size={17} tintColor={c.fg} fallback={<Glyph text={glyph} color={c.fg} size={17} />} />
         </View>
       ) : null}
-      {text}
+      {footer ? <View style={styles.rowText}>{text}{footer}</View> : text}
       {large ? null : right}
       {chevron ? (
         <SymbolView name="chevron.forward" size={13} tintColor={t.colors.faint} weight="semibold" fallback={<Glyph text="›" color={t.colors.faint} size={18} />} />

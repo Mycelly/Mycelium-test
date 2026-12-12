@@ -15,12 +15,13 @@ import { plural } from './Home';
 import { ListCard, ListRow, SectionHeader, SoftButton } from './parts';
 import { SoftPushedScreen, SoftScreen } from './Screen';
 
+/** How to get the file, shared with the Apps tab. */
 const STEPS = [
   'On the iPhone open Settings > Privacy & Security > App Privacy Report and turn it on. Use your phone for a day or more.',
   'Tap Save App Activity at the bottom and save the file to Files.',
-  'Tap Choose report file above and pick it. It ends in .ndjson.',
+  'Tap the import button here and pick it. It ends in .ndjson.',
 ];
-const PRIVACY = 'The file is read on this phone and not saved: it is gone when you close the app. It is sent only if you set a Jetson address and tap Analyze or Ask on Home: then its apps, domains and permission uses go to that Jetson.';
+const PRIVACY = 'The file is read on this phone and not kept. Only which app uses which domain, and when last, is saved on this phone for the Apps tab, until you delete it in Settings. The report is sent only if you set a Jetson address and tap Analyze or Ask on Home: then its apps, domains and permission uses go to that Jetson.';
 
 /** App Privacy Report import and per-app results. The only data in the app that names apps. */
 export function SoftApps({ pushed }: { pushed?: boolean }) {
@@ -33,9 +34,11 @@ export function SoftApps({ pushed }: { pushed?: boolean }) {
   const sub = <Text style={[styles.subtitle, { color: t.colors.muted }]}>Which apps contact trackers, from the App Privacy Report</Text>;
 
   if (state.kind === 'ready') {
+    const saved = savedLine(state.report);
     return wrap(sub, (
       <>
         <Results report={state.report} />
+        {saved ? <Text style={[styles.small, { color: t.colors.muted }]}>{`${saved}${demo ? ' Turn off demo data in Settings to see them there.' : ''}`}</Text> : null}
         <View style={styles.btns}>
           <SoftButton label="Choose another file" icon="doc.badge.plus" onPress={() => void pick()} />
           <SoftButton label="Clear" icon="xmark" onPress={clear} />
@@ -57,19 +60,33 @@ export function SoftApps({ pushed }: { pushed?: boolean }) {
       ) : null}
       {state.kind === 'error' ? <Text style={[styles.body, { color: t.colors.danger }]}>{state.message}</Text> : null}
 
-      <Card index={0} style={styles.steps}>
-        <Text style={[styles.cardTitle, { color: t.colors.text }]}>How to get the report</Text>
-        {STEPS.map((s, i) => (
-          <View key={i} style={styles.step} accessible accessibilityLabel={`Step ${i + 1}: ${s}`}>
-            <SymbolView name={`${i + 1}.circle.fill` as SFSymbol} size={24} tintColor={t.colors.accent} fallback={<View style={[styles.num, { backgroundColor: t.colors.track }]}><Text style={[styles.numText, { color: t.colors.text }]}>{i + 1}</Text></View>} />
-            <Text style={[styles.body, styles.stepText, { color: t.colors.text }]}>{s}</Text>
-          </View>
-        ))}
-        <Text style={[styles.small, { color: t.colors.muted }]}>iPhone only. Android has no App Privacy Report; use monitoring on Home.</Text>
-      </Card>
+      <ReportSteps />
       <Text style={[styles.small, { color: t.colors.muted }]}>{PRIVACY}</Text>
     </>
   ));
+}
+
+export function ReportSteps() {
+  const t = useTheme();
+  return (
+    <Card index={0} style={styles.steps}>
+      <Text style={[styles.cardTitle, { color: t.colors.text }]}>How to get the report</Text>
+      {STEPS.map((s, i) => (
+        <View key={i} style={styles.step} accessible accessibilityLabel={`Step ${i + 1}: ${s}`}>
+          <SymbolView name={`${i + 1}.circle.fill` as SFSymbol} size={24} tintColor={t.colors.accent} fallback={<View style={[styles.num, { backgroundColor: t.colors.track }]}><Text style={[styles.numText, { color: t.colors.text }]}>{i + 1}</Text></View>} />
+          <Text style={[styles.body, styles.stepText, { color: t.colors.text }]}>{s}</Text>
+        </View>
+      ))}
+      <Text style={[styles.small, { color: t.colors.muted }]}>iPhone only. Android has no App Privacy Report; use monitoring on Home.</Text>
+    </Card>
+  );
+}
+
+/** What an import added to the Apps tab. */
+export function savedLine(report: Report): string | null {
+  if (report.demo) return null;
+  if (report.saved === null) return 'The app links could not be saved on this phone. Import the file again.';
+  return report.saved > 0 ? `${plural(report.saved, 'new app link', 'new app links')} saved for the Apps tab.` : 'No new app links: everything in this report was already saved.';
 }
 
 function Results({ report }: { report: Report }) {

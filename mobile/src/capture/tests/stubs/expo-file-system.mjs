@@ -14,6 +14,9 @@ export class File {
     if (files.has(this.uri)) throw new Error('exists');
     files.set(this.uri, '');
   }
+  delete() {
+    if (!files.delete(this.uri)) throw new Error('missing');
+  }
   write(content) {
     files.set(this.uri, String(content));
   }

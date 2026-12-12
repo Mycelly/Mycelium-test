@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Linking, Plat
 import { Text, TextInput } from '../theme/Text';
 
 import { captureNotice, checkMyceliumProfile, fetchContacts, HOTSPOT_NOTICE, INSTALL_STEPS, isMyceliumConfig, MYCELIUM_SERVER, myceliumInstallUrl, type ProfileCheck } from '../capture';
+import { deleteAppLinks } from '../capture/appLinkStore';
 import { addDevice, adoptRecoveryKey, type Device, deviceConfig, ensureThisDevice, inspectRecoveryKey, listDevices, onDevicesChanged, removeDevice, resetThisDevice, shareDeviceProfile, THIS_PHONE } from '../capture/devices';
 import { useTheme } from '../theme';
 import { softTokens } from '../theme/soft';
@@ -260,8 +261,8 @@ function ThisPhone() {
     Alert.alert(
       web ? 'Remove the website key from this phone?' : "Reset this phone's ID?",
       web
-        ? 'The recovery key is deleted from this phone. The website keeps its lookups, Block known trackers and block list, and its profile keeps working. Copy the key on the website to use it here again.'
-        : "The secret is deleted from this phone and Block known trackers and the block list are removed from the server. Lookups saved under the old ID can no longer be read; the server deletes them after 24 hours. Remove the old profile in Settings > General > VPN & Device Management, then tap Start monitoring again.",
+        ? 'The recovery key is deleted from this phone. The website keeps its lookups, Block known trackers and block list, and its profile keeps working. Copy the key on the website to use it here again. App links (which app uses which domain) on this phone are deleted too.'
+        : "The secret is deleted from this phone and Block known trackers and the block list are removed from the server. Lookups saved under the old ID can no longer be read; the server deletes them after 24 hours. Remove the old profile in Settings > General > VPN & Device Management, then tap Start monitoring again. App links (which app uses which domain) on this phone are deleted too.",
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -273,9 +274,12 @@ function ThisPhone() {
               setError(undefined);
               setInUse(null);
               const showingMe = !!me && prefs.config?.profileId === me.id;
+              let linksGone = true;
+              await deleteAppLinks().catch(() => { linksGone = false; });
               const cleared = await resetThisDevice();
               if (showingMe) await prefs.clearConfig();
               if (!cleared) setError(NOT_CLEARED);
+              else if (!linksGone) setError('Done, but the app links could not be deleted. Try Delete app links in Settings.');
             })(),
         },
       ],

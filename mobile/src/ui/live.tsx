@@ -57,7 +57,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     try {
       const contacts = view === 'all' ? await fetchAllDevices(PHONE_LABEL) : await fetchContacts(config);
       if (id !== run.current) return;
-      setState(contacts.length === 0 ? { kind: 'empty' } : { kind: 'ready', demo: false, summary: summarize(contacts), contacts });
+      setState(contacts.length === 0 ? { kind: 'empty' } : { kind: 'ready', demo: false, summary: summarize(contacts), contacts, config: view === 'all' ? undefined : config });
     } catch (e) {
       if (id !== run.current) return;
       const prev = last.current;

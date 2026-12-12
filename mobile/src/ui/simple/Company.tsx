@@ -12,6 +12,7 @@ import type { CompanySummary, Contact } from '../../types';
 import { appName } from '../apps';
 import { BLOCK_NOTE, SHIELD_NOTE, useBlocking } from '../blocking';
 import { categoryBlurb, categoryLabel, timeAgo } from '../data';
+import { FromApp } from '../FromApp';
 import { hourSlots } from '../model';
 import { Card } from '../soft/Card';
 import { DomainControl, domainLine } from '../soft/Company';
@@ -76,7 +77,7 @@ export function SimpleCompany({ company, contacts, demo, updatedAt }: Props) {
         <>
           <ListCard>
             {domains.map((d) => (
-              <ListRow key={d.domain} title={d.domain} subtitle={domainLine(d)} icon={icon} glyph={glyph} tone={b.available && d.status === 'needs' ? 'danger' : 'neutral'} right={<DomainControl d={d} />} />
+              <ListRow key={d.domain} title={d.domain} subtitle={domainLine(d)} icon={icon} glyph={glyph} tone={b.available && d.status === 'needs' ? 'danger' : 'neutral'} right={<DomainControl d={d} />} footer={<FromApp domain={d.domain} />} />
             ))}
           </ListCard>
           {b.error ? <Text style={[TYPE.footnote, { color: c.danger }]}>{b.error}</Text> : null}

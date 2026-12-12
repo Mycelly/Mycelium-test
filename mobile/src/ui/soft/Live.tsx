@@ -8,6 +8,7 @@ import { useTheme } from '../../theme';
 import { categoryColor, softTokens, TYPE } from '../../theme/soft';
 import { Text } from '../../theme/Text';
 import type { Contact } from '../../types';
+import { useAppLinks } from '../appLinks';
 import { categoryLabel } from '../data';
 import { useSource } from '../live';
 import { type Feed, RECENT_MIN, useLiveFeed } from '../liveFeed';
@@ -43,6 +44,7 @@ export function SoftLive({ embedded }: { embedded?: boolean } = {}) {
   const t = useTheme();
   const c = t.colors;
   const src = useSource();
+  const { thisPhone } = useAppLinks();
   const { feed, stop, resume, canRun } = useLiveFeed();
   const [filter, setFilter] = useState<LiveFilter>('all');
   const rows = useMemo(() => filterLive(feed.rows, filter), [feed.rows, filter]);
@@ -110,6 +112,7 @@ export function SoftLive({ embedded }: { embedded?: boolean } = {}) {
         </Card>
       )}
       {rows.length > SHOWN ? <Text style={[TYPE.footnote, { color: c.muted }]}>{`Showing the newest ${SHOWN}.`}</Text> : null}
+      {thisPhone && rows.length ? <Text style={[TYPE.footnote, { color: c.muted }]}>Tap a lookup to say which app it is from.</Text> : null}
       <InfoNote src={src} />
     </>,
   );
@@ -119,12 +122,20 @@ export function SoftLive({ embedded }: { embedded?: boolean } = {}) {
 export function LookupRow({ c }: { c: Contact }) {
   const t = useTheme();
   const k = softTokens(t);
+  const { thisPhone, pick } = useAppLinks();
   const tracker = !!c.company;
   const refused = c.status === 'blocked';
   const large = useLargeText();
   const label = `${clock(c.timestamp)}, ${c.domain}${tracker ? `, tracker: ${c.company}` : ''}${refused ? ', refused' : tracker ? ', got through' : ''}`;
   return (
-    <View style={[styles.row, { minHeight: k.row - 8 }, large && styles.rowLarge]} accessible accessibilityLabel={label}>
+    <Pressable
+      disabled={!thisPhone}
+      onPress={() => pick(c.domain)}
+      accessibilityRole={thisPhone ? 'button' : undefined}
+      accessibilityHint={thisPhone ? 'Say which app this is from' : undefined}
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.row, { minHeight: k.row - 8, opacity: pressed ? 0.6 : 1 }, large && styles.rowLarge]}
+    >
       <View style={[styles.mark, { backgroundColor: tracker && !refused ? t.colors.danger : 'transparent' }]} />
       <Text style={[styles.time, { color: t.colors.muted }]}>{clock(c.timestamp)}</Text>
       <View style={styles.rowText}>
@@ -138,7 +149,7 @@ export function LookupRow({ c }: { c: Contact }) {
           </View>
         ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 

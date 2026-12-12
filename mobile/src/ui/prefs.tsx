@@ -6,7 +6,7 @@ import { DEFAULT_DESIGN, DEFAULT_VIEW, type DesignId, isSelectable, isView, type
 import { type Corners, type Density, type FontId, isCorners, isDensity, isFont, isThemeChoice, PALETTES, type ThemeChoice } from '../theme/palettes';
 import type { CaptureConfig } from '../types';
 
-const K = { design: 'design', demo: 'demoMode', profile: 'nextdnsProfileId', key: 'nextdnsApiKey', view: 'uiView', theme: 'uiTheme', font: 'uiFont', density: 'uiDensity', corners: 'uiCorners' };
+const K = { design: 'design', demo: 'demoMode', profile: 'nextdnsProfileId', key: 'nextdnsApiKey', view: 'uiView', theme: 'uiTheme', font: 'uiFont', density: 'uiDensity', corners: 'uiCorners', appIcons: 'appIconsFromApple' };
 
 /** Light / dark for the whole app (also switches, alerts and the status bar). 'system' follows the iPhone. */
 export type AppearanceChoice = 'system' | 'light' | 'dark';
@@ -50,6 +50,9 @@ interface Prefs {
   view: ViewId;
   /** false until the person picks a view once (the chooser shows on first open, also for existing users). */
   viewChosen: boolean;
+  /** Load app names and icons from Apple (sends app IDs to Apple). On unless turned off. */
+  appIcons: boolean;
+  setAppIcons: (on: boolean) => void;
   config: CaptureConfig | null;
   setDesign: (d: DesignId) => void;
   setDemo: (on: boolean) => void;
@@ -88,12 +91,13 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     return isView(v) ? v : DEFAULT_VIEW;
   });
   const [viewChosen, setViewChosen] = useState(() => isView(readNow(K.view)));
+  const [appIcons, setAppIconsState] = useState(true);
   const [config, setConfig] = useState<CaptureConfig | null>(null);
 
   useEffect(() => {
     (async () => {
       try {
-        const [d, m, profileId, apiKey, v] = await Promise.all([K.design, K.demo, K.profile, K.key, K.view].map((k) => SecureStore.getItemAsync(k)));
+        const [d, m, profileId, apiKey, v, icons] = await Promise.all([K.design, K.demo, K.profile, K.key, K.view, K.appIcons].map((k) => SecureStore.getItemAsync(k)));
         if (isView(v)) {
           setViewState(v);
           setViewChosen(true);
@@ -101,6 +105,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
         if (isSelectable(d)) setDesignState(d);
         else if (d) void SecureStore.setItemAsync(K.design, DEFAULT_DESIGN); // old Native/Report/Console or unknown -> Soft
         if (m === 'false') setDemoState(false);
+        if (icons === 'false') setAppIconsState(false);
         if (profileId && apiKey) setConfig({ profileId, apiKey });
       } finally {
         setReady(true);
@@ -135,6 +140,11 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     },
     view,
     viewChosen,
+    appIcons,
+    setAppIcons: (on) => {
+      setAppIconsState(on);
+      void SecureStore.setItemAsync(K.appIcons, String(on));
+    },
     config,
     setDesign: (d) => {
       setDesignState(d);

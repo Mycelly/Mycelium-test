@@ -46,4 +46,12 @@ const NAMES: Record<string, string> = {
   'host.exp.Exponent': 'Expo Go',
 };
 
-export const appName = (bundleId: string): string | null => NAMES[bundleId] ?? null;
+/** Well-known apps to pick from, by name. */
+export const KNOWN_APPS = Object.keys(NAMES);
+
+/** Apps the user typed in because they are not on the list: "name:Bolt Food". */
+const TYPED = 'name:';
+export const typedApp = (name: string) => TYPED + name.trim();
+export const isTypedApp = (id: string) => id.startsWith(TYPED);
+
+export const appName = (bundleId: string): string | null => (isTypedApp(bundleId) ? bundleId.slice(TYPED.length) : NAMES[bundleId] ?? null);

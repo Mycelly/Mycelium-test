@@ -18,6 +18,7 @@ import { makeTheme, ThemeContext } from '../theme';
 import { headerFont } from '../theme/Text';
 import { PIXEL_FONT } from '../theme/pixel';
 import { BlockingProvider } from '../ui/blocking';
+import { AppLinksProvider } from '../ui/appLinks';
 import { BootScreen } from '../ui/BootScreen';
 import { DataProvider } from '../ui/live';
 import { PrefsProvider, usePrefs } from '../ui/prefs';
@@ -58,6 +59,7 @@ function ThemedStack() {
     <ThemeContext.Provider value={t}>
       <DataProvider>
       <BlockingProvider>
+      <AppLinksProvider>
       <ReportProvider>
       <StatusBar style={t.dark ? 'light' : 'dark'} />
       <Stack
@@ -73,12 +75,14 @@ function ThemedStack() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
         <Stack.Screen name="company/[name]" options={{ headerBackTitle: 'Back' }} />
-        <Stack.Screen name="apps" options={{ title: 'Apps and trackers', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="apps" options={{ title: 'App Privacy Report', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="app-detail" options={{ title: 'App', headerBackTitle: 'Back' }} />
         <Stack.Screen name="blocklist" options={{ title: 'Block list', headerBackTitle: 'Back' }} />
         <Stack.Screen name="setup" options={{ title: 'Start monitoring' }} />
         <Stack.Screen name="app-check" options={{ title: 'App check' }} />
       </Stack>
       </ReportProvider>
+      </AppLinksProvider>
       </BlockingProvider>
       </DataProvider>
     </ThemeContext.Provider>

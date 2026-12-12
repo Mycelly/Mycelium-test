@@ -47,7 +47,7 @@ export function ToolsScreen() {
 
       <ListCard index={1}>
         <ListRow key="check" title="Check one app" subtitle="Start, use one app, stop: companies looked up in that time" icon="stopwatch" glyph="◷" chevron onPress={() => router.push('/app-check')} />
-        <ListRow key="apps" title="Apps and trackers" subtitle="Import the iPhone's App Privacy Report" icon="app.badge" glyph="▢" chevron onPress={() => router.push('/apps')} />
+        <ListRow key="apps" title="App Privacy Report" subtitle="Import the iPhone's report: apps, trackers, permissions" icon="app.badge" glyph="▢" chevron onPress={() => router.push('/apps')} />
         <ListRow
           key="list"
           title="Block list"

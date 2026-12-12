@@ -12,6 +12,7 @@ import { InfoNote } from '../soft/InfoNote';
 import { clock, feedLine, rowKey, useNewRows } from '../soft/Live';
 import { enter } from '../soft/motion';
 import Animated from 'react-native-reanimated';
+import { useAppLinks } from '../appLinks';
 import { categoryLabel } from '../data';
 import { useSource } from '../live';
 import { RECENT_MIN, useLiveFeed } from '../liveFeed';
@@ -86,7 +87,7 @@ export function ProLog() {
         empty={<Card><Text style={[TYPE.body, { color: c.muted }]}>{!feed.checkedAt ? 'Loading…' : feed.rows.length ? 'Nothing matches the filter.' : `No lookups in the last ${RECENT_MIN} minutes. New ones appear at the top.`}</Text></Card>}
         footer={
           <>
-            <Text style={[TYPE.footnote, { color: c.muted }]}>Newest first, last 200 kept. Long-press a row to copy the domain.</Text>
+            <Text style={[TYPE.footnote, { color: c.muted }]}>Newest first, last 200 kept. Tap a row to say which app it is from, long-press to copy the domain.</Text>
             <InfoNote src={src} />
           </>
         }
@@ -99,13 +100,15 @@ export function ProLog() {
 function LogRow({ c, first, last, onCopied }: { c: Contact; first: boolean; last: boolean; onCopied: (d: string) => void }) {
   const t = useTheme();
   const k = t.colors;
+  const { thisPhone, pick } = useAppLinks();
   const blocked = c.status === 'blocked';
   return (
     <Pressable
+      onPress={thisPhone ? () => pick(c.domain) : undefined}
       onLongPress={() => void copyText(c.domain).then(() => onCopied(c.domain))}
       delayLongPress={350}
       accessibilityLabel={`${clock(c.timestamp)}, ${c.domain}${c.company ? `, ${c.company}` : ''}${blocked ? ', refused' : ''}`}
-      accessibilityHint="Long-press to copy the domain"
+      accessibilityHint={`${thisPhone ? 'Tap to say which app this is from. ' : ''}Long-press to copy the domain`}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: pressed ? k.separator : k.surface, borderColor: k.separator },

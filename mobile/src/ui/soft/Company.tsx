@@ -10,6 +10,7 @@ import { appName } from '../apps';
 import { BLOCK_NOTE, confirmBlock, SHIELD_NOTE, useBlocking } from '../blocking';
 import { type BlockDomain, proofText } from '../blockingView';
 import { categoryBlurb, categoryLabel, timeAgo } from '../data';
+import { FromApp } from '../FromApp';
 import { hourSlots } from '../model';
 import { Card } from './Card';
 import { HeroCard } from './HeroCard';
@@ -63,6 +64,7 @@ export function SoftCompany({ company, contacts, demo, updatedAt }: Props) {
             glyph={glyph}
             tone={blocking.available && d.status === 'needs' ? 'danger' : d.status === 'yours' || d.status === 'shield' ? 'good' : 'neutral'}
             right={<DomainControl d={d} />}
+            footer={<FromApp domain={d.domain} />}
           />
         ))}
       </ListCard>

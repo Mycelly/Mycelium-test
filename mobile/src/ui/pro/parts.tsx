@@ -7,6 +7,7 @@ import { useTheme } from '../../theme';
 import { TYPE } from '../../theme/soft';
 import { confirmBlock, useBlocking } from '../blocking';
 import { categoryLabel } from '../data';
+import { FromApp } from '../FromApp';
 import { isBlockedStatus, num, statusLabel, type TableRow } from '../model';
 import { Card } from '../soft/Card';
 import { copyText } from '../soft/kit';
@@ -71,6 +72,7 @@ export function DomainLine({ r, onCopied, showCompany = true, flush }: { r: Tabl
           {r.refused > 0 ? ` · ${num(r.refused)} refused` : ''}
         </Text>
       ) : null}
+      <FromApp domain={r.domain} />
     </Pressable>
   );
 }

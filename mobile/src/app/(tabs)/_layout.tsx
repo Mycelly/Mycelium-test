@@ -6,7 +6,7 @@ import { usePrefs } from '../../ui/prefs';
 import { TAB_BAR_HEIGHT, TabBarSpaceContext, tabBarBottom } from '../../ui/soft/Screen';
 import { SoftTabBar, tabTitle } from '../../ui/soft/TabBar';
 
-/** Tabs per view (Simple: Home, Activity, Settings; Detailed and Pro: five). Titles are inside the screens. */
+/** Tabs per view (Simple: Home, Activity, Apps, Settings; Detailed and Pro: six). Titles are inside the screens. */
 export default function TabsLayout() {
   const t = useTheme();
   const { view } = usePrefs();
@@ -24,6 +24,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={screen('index')} />
       <Tabs.Screen name="live" options={screen('live')} />
       <Tabs.Screen name="companies" options={screen('companies')} />
+      <Tabs.Screen name="by-app" options={screen('by-app')} />
       <Tabs.Screen name="tools" options={screen('tools')} />
       <Tabs.Screen name="settings" options={screen('settings')} />
     </Tabs>

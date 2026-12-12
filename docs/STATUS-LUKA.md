@@ -1,5 +1,18 @@
 # Status — Luka
 
+## Apps tab: which app uses which domain (Dec 12, uncommitted work in mobile/, koiafk's area: please review)
+- New tab `by-app` in all views + `/app-detail`. Links live in `app-links.json` on the phone (capture/appLinks.ts,
+  appLinkStore.ts). Confirmed = App Privacy Report pairs or "This is from..." (picker on every domain). Probable =
+  4+ separate moments within 5 s of a domain owned by exactly one app, and 60%+ of that domain's moments.
+- Only this phone's lookups are matched (never laptop / all devices / demo). A domain used by several apps credits
+  no single app with a live lookup.
+- Names/icons: itunes.apple.com lookup by bundle ID, batched, cached (capture/appInfo.ts); setting "Load app icons
+  from Apple" (default on); nothing sent in demo mode. Settings > Delete app links; Reset ID deletes them too.
+- README still says the report is "not saved": now its app + domain pairs are (README is shared, not changed).
+- Tests: mobile 114/114 (13 new, `appLinks.test.ts`), tsc, expo export ios, screens checked in web test mode.
+  iPhone over USB (Dec 12, Pro view, dark): real report imported, icons and names load, confirmed and probable counts
+  show. Not checked on the iPhone: app page, Block from it, picker, Unknown page, whether the guesses are right.
+
 ## Block/Allow on the iPhone (Dec 11, measured over USB)
 - Server: TTL 2 s on blocked/tracker answers (+ SOA); version row checked every 1 s; tracker answers without CNAME
   chain; tracker HTTPS/SVCB = "no records" (their target star.fallback.c10r.facebook.com let Safari skip Block).
